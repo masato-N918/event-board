@@ -1,0 +1,11 @@
+.next/
+out/
+coverage/
+next-env.d.ts
+package-lock.json
+
+# 見た目の手本で、アプリのコードではない
+mock/
+
+# 日本語の表の桁がそろえ直され、差分が読みにくくなるため
+*.md

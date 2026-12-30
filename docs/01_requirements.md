@@ -129,7 +129,9 @@
 | 画面・バックエンド | Next.js（App Router） | 16.5.3 | 1つの言語・1つのコンテナで完結する |
 | | React / React DOM | 19.3.1 | Next.js 16 が対応する安定版 |
 | 言語 | TypeScript | 6.0.3 | 7 は ESLint 用の道具（typescript-eslint）が未対応のため、6 を使う |
+| | `@types/node` / `@types/react` / `@types/react-dom` | 24.19.5 / 19.3.4 / 19.3.0 | Node.js と React の型。本体の版に合わせる |
 | 実行環境 | Node.js（npm は同梱の 11.21.3） | 24.24.0 | 長期サポート版（2028年4月まで） |
+| 安全のための道具 | `server-only` | 0.0.1 | サーバー用の処理がブラウザ側に混ざったら、ビルドを失敗させる |
 | DB | PostgreSQL | 18.7 | 申込やコメントなど、関連の多いデータに向く。RDS でも同じ版を使える |
 | DB の操作 | Prisma（`prisma` / `@prisma/client` / `@prisma/adapter-pg`） | 7.10.1 | 型つきで操作でき、マイグレーションも管理できる。2028年6月まで修正が提供される |
 | | `pg` | 8.23.1 | Prisma から PostgreSQL につなぐ |

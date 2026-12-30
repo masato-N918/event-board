@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+/* 配色は docs/03_screens.md の5章に合わせる */
+@theme {
+  --font-sans:
+    "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+
+  --color-ink: #2b2320;
+  --color-ink-soft: #665a54;
+  --color-paper: #ffffff;
+  --color-ground: #fff8e8;
+  --color-line: #e6d9c3;
+  --color-field-line: #8c7d70;
+  --color-sun: #ffc93c;
+  --color-primary: #c23a1c;
+  --color-primary-dark: #9c2b12;
+  --color-danger: #b3172b;
+  --color-danger-bg: #fdecee;
+  --color-ok: #1b6b3c;
+  --color-ok-bg: #e5f5ea;
+  --color-focus: #1d4ed8;
+
+  --color-study: #2357a5;
+  --color-study-bg: #dce9fb;
+  --color-social: #a82c69;
+  --color-social-bg: #fbdfec;
+  --color-sports: #1b6b3c;
+  --color-sports-bg: #d8f0dc;
+  --color-arts: #6638aa;
+  --color-arts-bg: #e9defa;
+  --color-community: #855000;
+  --color-community-bg: #fde7bd;
+  --color-other: #4d5964;
+  --color-other-bg: #e3e8ec;
+
+  --radius-card: 14px;
+}
+
+@layer base {
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}

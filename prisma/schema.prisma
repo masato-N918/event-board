@@ -1,0 +1,11 @@
+// テーブルは、使う機能を作る段階で追加する（docs/07_dev_plan.md）。
+// 定義は docs/04_database.md に合わせる。
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}

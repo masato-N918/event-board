@@ -19,6 +19,9 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 
+# Prisma が生成するコード
+src/generated/
+
 # 開発用の画像の保存先
 .data/
 

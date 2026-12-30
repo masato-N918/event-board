@@ -9,5 +9,12 @@ export default defineConfig([
   // 整形は Prettier に任せるため、ぶつかる規則を最後に無効にする
   prettier,
   // mock/ は見た目の手本で、アプリのコードではない
-  globalIgnores([".next/**", "out/**", "coverage/**", "next-env.d.ts", "mock/**"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "coverage/**",
+    "next-env.d.ts",
+    "src/generated/**",
+    "mock/**",
+  ]),
 ]);

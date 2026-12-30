@@ -1,0 +1,24 @@
+# 開発用の DB。値は .env から読む
+name: event-board
+
+services:
+  db:
+    image: postgres:18.7-bookworm
+    environment:
+      POSTGRES_DB: ${DB_NAME:?.env に DB_NAME を設定してください}
+      POSTGRES_USER: ${DB_USER:?.env に DB_USER を設定してください}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?.env に DB_PASSWORD を設定してください}
+    ports:
+      # 同じネットワークのほかの端末からは接続させない
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    volumes:
+      # 18 から保存先が変わった（17 までは /var/lib/postgresql/data）
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  db-data:

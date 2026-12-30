@@ -1,4 +1,5 @@
-* text=auto
+# 改行は LF にそろえる（.editorconfig と Prettier に合わせる）
+* text=auto eol=lf
 
 # シェルスクリプトと Linux で使うファイルは LF に固定する
 *.sh text eol=lf

@@ -76,7 +76,8 @@ gh pr merge --delete-branch
 
 - 画面・バックエンド: Next.js（App Router）+ TypeScript
 - データベース: PostgreSQL 18 + Prisma（ローカルは Docker Compose）
-- 画像: Amazon S3（非公開。署名付き URL で表示。自動テストは AWS につながない）
+- 画像: 本番は Amazon S3（非公開。署名付き URL で表示）。開発と自動テストはローカルのフォルダに保存し、AWS につながない
+- バージョン: `docs/01_requirements.md` の7章で固定する。更新は専用の Issue・PR で行う
 - 本番環境: AWS（CloudFront + 内部 ALB + ECS Fargate + RDS for PostgreSQL + S3）。`infra/` の Terraform で管理する
   - AWS のリソース作成は課金が発生するため、ユーザーの指示があるときだけ行い、動作確認とスクリーンショットの撮影が終わったら削除する
 

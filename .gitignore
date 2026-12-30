@@ -18,6 +18,9 @@ coverage/
 *.log
 *.tsbuildinfo
 
+# 開発用の画像の保存先
+.data/
+
 # Playwright の実行結果
 test-results/
 playwright-report/

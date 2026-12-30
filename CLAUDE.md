@@ -97,11 +97,11 @@ gh pr merge --delete-branch
 | --- | --- | --- |
 | `docs/01_requirements.md` | 要件定義書（目的・スコープ・非機能要件 NFR-xx） | 1 |
 | `docs/02_features/00_feature_list.md` | 機能一覧と主な業務ルール | 1 |
-| `docs/02_features/Fxx_*.md` | 機能定義書（業務ルール・処理・受け入れ条件） | 各機能の実装前 |
+| `docs/02_features/Fxx_*.md` | 機能定義書（業務ルール・処理・受け入れ条件） | 2 |
 | `docs/03_screens.md` | 画面設計 | 2 |
-| `docs/04_database.md` | データ設計 | 3 |
+| `docs/04_database.md` | データ設計 | 2 |
 | `docs/05_coding_rules.md` | 実装規約 | 1 |
-| `docs/06_infrastructure.md` | インフラ設計 | 3 |
+| `docs/06_infrastructure.md` | インフラ設計 | 2 |
 | `docs/07_dev_plan.md` | 開発計画（段階とテスト方針） | 1 |
 
 - 機能を追加するときは `docs/02_features/_template.md` を複製し、機能一覧に追記する。

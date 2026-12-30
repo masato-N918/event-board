@@ -18,10 +18,13 @@ Next.js / TypeScript / PostgreSQL / Prisma / AWS（ECS Fargate、RDS、S3、Clou
 
 ## 起動のしかた
 
-必要なもの：Node.js 24.24.0（`.nvmrc` と同じ版）
+必要なもの：Node.js 24.24.0（`.nvmrc` と同じ版）、Docker
 
 ```bash
+cp .env.example .env          # 設定ファイルを作る（最初の1回だけ）
 npm ci
+docker compose up -d --wait   # DB を起動する
+npm run db:deploy             # DB にマイグレーションを適用する
 npm run dev
 ```
 
@@ -32,8 +35,11 @@ http://localhost:3000 を開くと初期画面が表示されます。
 | `npm run lint` | ESLint |
 | `npm run format` / `npm run format:check` | Prettier で整形 / 確認だけ |
 | `npm run typecheck` | 型チェック |
-| `npm test` | テスト |
+| `npm test` | テスト。DB を起動しておく。開発用とは別の `event_board_test` を自動で作って使う |
 | `npm run build` | 本番用のビルド |
+| `npm run db:migrate` | `prisma/schema.prisma` の変更からマイグレーションを作り、適用する |
+| `npm run db:generate` | Prisma のコードを作り直す。ブランチを切り替えて型が合わないときに使う |
+| `docker compose down` | DB を止める。データは残る |
 
 `npm ci` のときに出る ESLint の `ERESOLVE` の警告は、動作に影響しません。
 

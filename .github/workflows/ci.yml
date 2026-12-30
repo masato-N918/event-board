@@ -21,7 +21,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        script: ["format:check", "lint", "typecheck"]
+        script: ["format:check", "lint", "typecheck", "db:validate"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,6 +36,25 @@ jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    services:
+      db:
+        image: postgres:18.7-bookworm
+        env:
+          POSTGRES_USER: event_board
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U event_board"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    # 実行のたびに作って捨てる DB の値で、秘密情報ではない
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_USER: event_board
+      DB_PASSWORD: ci-only
+      DB_SSL: disable
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

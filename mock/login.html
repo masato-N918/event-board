@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ログイン | つどいば</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <main class="wrap narrow stack">
+      <h1>ログイン</h1>
+      <form class="panel form" id="form" novalidate>
+        <p class="notice bad" role="alert" data-show="state=failed">メールアドレスまたはパスワードが違います</p>
+        <p class="notice bad" role="alert" data-show="state=locked">ログインに続けて失敗したため、しばらくログインできません。15分ほどたってから、もう一度お試しください</p>
+        <div class="field">
+          <label for="email">メールアドレス</label>
+          <input class="input" id="email" type="email" autocomplete="email" autocapitalize="none" required />
+        </div>
+        <div class="field">
+          <label for="password">パスワード</label>
+          <input class="input" id="password" type="password" autocomplete="current-password" required />
+        </div>
+        <button class="btn primary wide" type="submit">ログイン</button>
+      </form>
+      <p>はじめての方は<a class="text-link" id="switch">アカウント登録</a></p>
+    </main>
+
+    <script>
+      window.MOCK_PAGE = {
+        guestOnly: true,
+        note: "空のままでもログインできます。入力した内容は送信も保存もされません。",
+        states: [["blank", "通常"], ["failed", "ログイン失敗"], ["locked", "15分の制限中"]],
+        render({ params, view, setupForm, isLocal }) {
+          const $ = (id) => document.getElementById(id);
+          const next = params.get("next");
+          const target = isLocal(next) ? next : "index.html";
+          // 主催者の画面に戻るときは、主催者としてログインしたことにする
+          const role = /^(event-edit|attendees)/.test(target) ? "organizer" : "attendee";
+
+          $("switch").href = `signup.html?next=${encodeURIComponent(target)}`;
+          if (view.state !== "blank") $("email").value = "minami@example.com";
+          setupForm($("form"), {}, target, role);
+        },
+      };
+    </script>
+    <script src="assets/mock.js"></script>
+  </body>
+</html>

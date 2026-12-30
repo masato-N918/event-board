@@ -3,7 +3,7 @@
 勉強会や交流会などのイベントを掲示し、定員つきで参加者を募集できるアプリです。
 誰でも主催者にも参加者にもなれます。
 
-> 開発中です。まだ動くアプリはありません。画面の見た目と流れは、`mock/index.html` をブラウザで開くと確認できます（結果は保存されません）。
+> 開発中です。アプリはまだ初期画面だけです。完成後の画面の見た目と流れは、`mock/index.html` をブラウザで開くと確認できます（結果は保存されません）。
 
 ## 主な機能（予定）
 
@@ -15,6 +15,27 @@
 ## 技術スタック
 
 Next.js / TypeScript / PostgreSQL / Prisma / AWS（ECS Fargate、RDS、S3、CloudFront）/ Terraform
+
+## 起動のしかた
+
+必要なもの：Node.js 24.24.0（`.nvmrc` と同じ版）
+
+```bash
+npm ci
+npm run dev
+```
+
+http://localhost:3000 を開くと初期画面が表示されます。
+
+| コマンド | 内容 |
+|---|---|
+| `npm run lint` | ESLint |
+| `npm run format` / `npm run format:check` | Prettier で整形 / 確認だけ |
+| `npm run typecheck` | 型チェック |
+| `npm test` | テスト |
+| `npm run build` | 本番用のビルド |
+
+`npm ci` のときに出る ESLint の `ERESOLVE` の警告は、動作に影響しません。
 
 ## ドキュメント
 

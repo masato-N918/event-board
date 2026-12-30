@@ -17,6 +17,7 @@ out/
 coverage/
 *.log
 *.tsbuildinfo
+next-env.d.ts
 
 # 開発用の画像の保存先
 .data/

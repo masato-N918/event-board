@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>アカウント登録 | つどいば</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <main class="wrap narrow stack">
+      <h1>アカウント登録</h1>
+      <form class="panel form" id="form" novalidate>
+        <div class="field">
+          <label for="name">表示名<span class="required">必須</span></label>
+          <input class="input" id="name" type="text" autocomplete="nickname" required data-max="30" />
+        </div>
+        <div class="field">
+          <label for="email">メールアドレス<span class="required">必須</span></label>
+          <p class="hint" id="email-hint">メールアドレスはほかの人に表示されません</p>
+          <input class="input" id="email" type="email" autocomplete="email" autocapitalize="none" aria-describedby="email-hint" required />
+        </div>
+        <div class="field">
+          <label for="password">パスワード<span class="required">必須</span></label>
+          <p class="hint" id="password-hint">8〜128文字</p>
+          <input class="input" id="password" type="password" autocomplete="new-password" aria-describedby="password-hint" required />
+        </div>
+        <button class="btn primary wide" type="submit">登録する</button>
+      </form>
+      <p>アカウントをお持ちの方は<a class="text-link" id="switch">ログイン</a></p>
+    </main>
+
+    <script>
+      window.MOCK_PAGE = {
+        guestOnly: true,
+        note: "入力した内容は送信も保存もされません。",
+        states: [["blank", "通常"], ["errors", "入力エラー"], ["taken", "登録済みのメールアドレス"]],
+        render({ params, view, showError, setupForm, isLocal }) {
+          const $ = (id) => document.getElementById(id);
+          const next = params.get("next");
+          const target = isLocal(next) ? next : "index.html";
+          // 主催者の画面に戻るときは、主催者としてログインしたことにする
+          const role = /^(event-edit|attendees)/.test(target) ? "organizer" : "attendee";
+
+          $("switch").href = `login.html?next=${encodeURIComponent(target)}`;
+          const messages = {
+            name: "表示名は1〜30文字で入力してください",
+            email: "メールアドレスの形式で入力してください",
+            password: "パスワードは8〜128文字で入力してください",
+          };
+          if (view.state === "errors") {
+            $("email").value = "minami.example.com";
+            for (const id of Object.keys(messages)) showError($(id), messages[id]);
+          }
+          if (view.state === "taken") {
+            $("name").value = "佐藤 みなみ";
+            $("email").value = "minami@example.com";
+            showError($("email"), "このメールアドレスは登録済みです");
+          }
+          setupForm($("form"), messages, target, role);
+        },
+      };
+    </script>
+    <script src="assets/mock.js"></script>
+  </body>
+</html>

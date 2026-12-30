@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>参加者一覧 | つどいば</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <main class="wrap narrow stack">
+      <p><a class="text-link" href="event.html">イベントの詳細に戻る</a></p>
+      <h1>参加者一覧</h1>
+      <section class="panel">
+        <h2>金曜夜のもくもく会</h2>
+        <p class="count">申込数 / 定員：<strong id="count"></strong> / <span id="capacity"></span>人</p>
+        <p class="muted" data-show="state=zero">まだ申込はありません</p>
+        <table data-show="state=normal,many">
+          <thead>
+            <tr><th scope="col">表示名</th><th scope="col">申込日時</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <nav id="pager"></nav>
+      </section>
+    </main>
+
+    <script>
+      window.MOCK_PAGE = {
+        access: "organizer",
+        states: [["normal", "12人"], ["many", "24人（2ページ）"], ["zero", "0人"]],
+        render({ params, view, createPager }) {
+          const $ = (id) => document.getElementById(id);
+          const names = ["佐藤 みなみ", "鈴木 けんた", "山本 あおい", "ゆう", "中村 そら", "Kobayashi", "いとう", "加藤 りん", "よしだ@はじめて参加", "松本 なぎさ", "井上 つばさ", "もくもくさん"];
+          const total = { normal: 12, many: 24, zero: 0 }[view.state];
+          const current = view.state === "many" && params.get("page") === "2" ? 2 : 1;
+          $("count").textContent = total;
+          $("capacity").textContent = view.state === "many" ? 40 : 20;
+          // 申込の早い順
+          for (let i = (current - 1) * 20; i < Math.min(total, current * 20); i++) {
+            const day = 5 + Math.floor(i / 6);
+            const row = $("rows").insertRow();
+            row.insertCell().textContent = names[i % names.length];
+            row.insertCell().textContent =
+              `2027年1月${day}日(${"日月火水木金土"[(day + 4) % 7]}) ${9 + (i % 6) * 2}:0${i % 10}`;
+          }
+          createPager($("pager"), current, Math.ceil(total / 20), (number) => `attendees.html?state=many&page=${number}`);
+        },
+      };
+    </script>
+    <script src="assets/mock.js"></script>
+  </body>
+</html>

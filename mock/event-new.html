@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>イベントを投稿 | つどいば</title>
+    <link rel="stylesheet" href="assets/style.css" />
+  </head>
+  <body>
+    <main class="wrap narrow stack">
+      <h1>イベントを投稿</h1>
+      <form class="panel form" id="event-form" novalidate></form>
+    </main>
+
+    <script src="assets/event-form.js"></script>
+    <script>
+      window.MOCK_PAGE = {
+        access: "user",
+        note: "投稿すると、主催者としてイベントの詳細に移ります。",
+        states: [
+          ["blank", "入力前"],
+          ["errors", "入力エラー"],
+          ["image-size", "画像のエラー（サイズ）"],
+          ["image-type", "画像のエラー（形式）"],
+          ["image-upload", "画像のエラー（保存）"],
+        ],
+        render: (mock) => window.renderEventForm(mock, "new"),
+      };
+    </script>
+    <script src="assets/mock.js"></script>
+  </body>
+</html>

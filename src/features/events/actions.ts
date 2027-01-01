@@ -30,7 +30,7 @@ function parseImageChange(formData: FormData): ActionResult<ImageChange> {
   if (file instanceof File && (file.size > 0 || file.name !== "")) {
     return { ok: true, data: { kind: "replace", file } };
   }
-  if (action === "replace") return { ok: false, code: "IMAGE_INVALID" };
+  if (action === "replace") return { ok: false, code: "IMAGE_REQUIRED" };
   return { ok: true, data: { kind: "keep" } };
 }
 

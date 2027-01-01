@@ -101,6 +101,7 @@ export function EventForm({ editing }: Props) {
         return { ...failed, errors: result.fieldErrors ?? {} };
       case "CAPACITY_BELOW_COUNT":
         return { ...failed, errors: { capacity: [CAPACITY_MESSAGE] } };
+      case "IMAGE_REQUIRED":
       case "IMAGE_TOO_LARGE":
       case "IMAGE_INVALID":
       case "IMAGE_UPLOAD_FAILED":

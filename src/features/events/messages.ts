@@ -5,6 +5,7 @@ export const CAPACITY_MESSAGE = "定員は、現在の申込数より少なく�
 
 /** 画像の欄に出す文言。docs/02_features/F04_event_image.md の9章に合わせる。 */
 export const IMAGE_MESSAGES = {
+  IMAGE_REQUIRED: "新しい画像を選んでください",
   IMAGE_TOO_LARGE: "画像は5MB以下にしてください",
   IMAGE_INVALID: "JPEG・PNG・WebP の画像を選んでください（大きすぎる画像は使えません）",
   IMAGE_UPLOAD_FAILED: "画像を保存できませんでした。時間をおいて、もう一度お試しください",

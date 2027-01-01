@@ -78,6 +78,7 @@ type ActionResult<T = undefined> =
 | `LOGIN_LOCKED` | 続けて失敗したため、一定の期間ログインできない | F01 |
 | `EVENT_STARTED` | イベントが始まっている | F02, F05 |
 | `CAPACITY_BELOW_COUNT` | 定員が申込数より少ない | F02 |
+| `IMAGE_REQUIRED` | 差し替える画像を選んでいない | F04 |
 | `IMAGE_TOO_LARGE` | 画像が 5MB を超える | F04 |
 | `IMAGE_INVALID` | 使えない画像 | F04 |
 | `IMAGE_UPLOAD_FAILED` | 画像を保存できなかった | F04 |

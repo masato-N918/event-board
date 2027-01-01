@@ -7,6 +7,7 @@ import { CategoryArt } from "@/components/category-art";
 import { CategoryTag, StatusBadge } from "@/components/event-badges";
 import { FlashNotice } from "@/components/flash-notice";
 import { DeleteEventButton } from "@/features/events/delete-event-button";
+import { FavoriteButton } from "@/features/favorites/favorite-button";
 import { RegistrationPanel } from "@/features/registrations/registration-panel";
 import { formatDateTime, formatPeriod } from "@/lib/date-time";
 import { getEventStatus } from "@/lib/event-status";
@@ -14,6 +15,7 @@ import { getNotice } from "@/lib/notices";
 import { getRegistrationView } from "@/lib/registration-view";
 import { getCurrentUser } from "@/server/current-user";
 import { getEvent } from "@/server/events";
+import { isFavorite } from "@/server/favorites";
 import { isRegistered } from "@/server/registrations";
 
 // タイトルと本文の両方で使うため、1回の表示で1度だけ取得する
@@ -31,7 +33,9 @@ export default async function Page({ params, searchParams }: PageProps<"/events/
   if (!event) notFound();
 
   const user = await getCurrentUser();
-  const hasRegistered = user ? await isRegistered(event.id, user.id) : false;
+  const [hasRegistered, hasFavorited] = user
+    ? await Promise.all([isRegistered(event.id, user.id), isFavorite(event.id, user.id)])
+    : [false, false];
   const now = new Date();
   const notice = getNotice((await searchParams).notice);
   const isOrganizer = user?.id === event.organizer.id;
@@ -53,6 +57,11 @@ export default async function Page({ params, searchParams }: PageProps<"/events/
               {event.title}
             </h1>
             <p>主催：{event.organizer.displayName}</p>
+            <FavoriteButton
+              eventId={event.id}
+              isFavorite={hasFavorited}
+              isLoggedIn={user !== null}
+            />
           </div>
         </section>
 

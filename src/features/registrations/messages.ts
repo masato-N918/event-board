@@ -1,4 +1,4 @@
-import type { ErrorCode } from "@/lib/action-result";
+import { type ErrorCode, UNEXPECTED_ERROR_MESSAGE } from "@/lib/action-result";
 
 /** 文言は docs/02_features/F05_registration.md の9章に合わせる。 */
 const MESSAGES: Partial<Record<ErrorCode, string>> = {
@@ -12,5 +12,5 @@ const MESSAGES: Partial<Record<ErrorCode, string>> = {
 };
 
 export function getRegistrationErrorMessage(code: ErrorCode): string {
-  return MESSAGES[code] ?? "問題が発生しました。時間をおいて、もう一度お試しください";
+  return MESSAGES[code] ?? UNEXPECTED_ERROR_MESSAGE;
 }

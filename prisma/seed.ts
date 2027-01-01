@@ -153,9 +153,9 @@ async function main() {
         GROUP BY r.event_id
       ) AS removed
       WHERE events.id = removed.event_id`;
-    await tx.eventRegistration.deleteMany({
-      where: { OR: [{ user: seedUser }, { event: { organizer: seedUser } }] },
-    });
+    const related = { OR: [{ user: seedUser }, { event: { organizer: seedUser } }] };
+    await tx.eventRegistration.deleteMany({ where: related });
+    await tx.eventFavorite.deleteMany({ where: related });
     await tx.event.deleteMany({ where: { organizer: seedUser } });
     await tx.user.deleteMany({ where: seedUser });
     const created = await tx.user.createManyAndReturn({ data: users, select: { id: true } });
@@ -172,6 +172,14 @@ async function main() {
       data: createdEvents.flatMap(({ id, registrationCount }) =>
         created.slice(1, 1 + registrationCount).map((user) => ({ eventId: id, userId: user.id })),
       ),
+    });
+    // 2人目のお気に入りで、すべての状態の見本を見られるようにする
+    const favoriteUser = created[1];
+    if (!favoriteUser) throw new Error("ユーザーを作れませんでした");
+    await tx.eventFavorite.createMany({
+      data: createdEvents
+        .slice(0, SAMPLES.length)
+        .map(({ id }) => ({ eventId: id, userId: favoriteUser.id })),
     });
   });
   console.log(`ユーザー${users.length}人、イベント${events.length}件を作りました`);

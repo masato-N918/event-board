@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { z } from "zod";
 import { primaryButton } from "@/components/button-styles";
 import { SubmitButton } from "@/components/submit-button";
 import { TextField } from "@/components/text-field";
+import { useFocusFirstError } from "@/components/use-focus-first-error";
 import { signUp } from "@/features/account/actions";
 import { EMAIL_TAKEN_MESSAGE } from "@/features/account/messages";
 import { signUpSchema } from "@/features/account/schema";
@@ -30,11 +31,7 @@ async function submit(_previous: State, formData: FormData): Promise<State> {
 
 export function SignUpForm({ next }: { next: string }) {
   const [state, action] = useActionState(submit, { displayName: "", email: "", errors: {} });
-  const form = useRef<HTMLFormElement>(null);
-
-  useEffect(() => {
-    form.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
-  }, [state]);
+  const form = useFocusFirstError(state);
 
   return (
     <form

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { CategoryArt } from "@/components/category-art";
 import { CategoryTag, StatusBadge } from "@/components/event-badges";
+import { EventImage } from "@/components/event-image";
 import { formatDateTime } from "@/lib/date-time";
 import type { EventCategory } from "@/lib/event-category";
 import type { EventStatus } from "@/lib/event-status";
@@ -15,6 +15,7 @@ type Props = {
     location: string;
     registrationCount: number;
     capacity: number;
+    imageUrl: string | null;
   };
   status: EventStatus;
   /** カードの下に置く操作。 */
@@ -28,7 +29,7 @@ export function EventCard({ event, status, children }: Props) {
     <article
       className={`relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-paper ${hasLink ? "hover:border-primary hover:shadow-[0_4px_14px_rgb(94_60_20/14%)]" : ""}`}
     >
-      <CategoryArt category={event.category} />
+      <EventImage event={event} />
       <div className="flex flex-1 flex-col gap-2 p-4">
         <p className="flex flex-wrap items-center gap-3">
           <StatusBadge status={status} />

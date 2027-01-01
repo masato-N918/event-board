@@ -35,6 +35,7 @@ export default async function Page({ params }: PageProps<"/events/[id]/edit">) {
         editing={{
           id: event.id,
           registrationCount: event.registrationCount,
+          image: { title: event.title, category: event.category, imageUrl: event.imageUrl },
           values: {
             title: event.title,
             description: event.description,

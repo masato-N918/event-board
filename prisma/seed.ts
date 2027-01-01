@@ -1,6 +1,7 @@
 // 開発用のデータを作る。何度実行しても同じ状態になる（docs/04_database.md の7章）。
 // 使い方：npm run db:seed、測定用の大量のデータは npm run db:seed -- --large
 import { existsSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { type Prisma, PrismaClient } from "../src/generated/prisma/client.ts";
 import { hashPassword } from "../src/server/password.ts";
@@ -148,8 +149,13 @@ async function main() {
   ];
   const events = [...SAMPLES, ...(isLarge ? createLargeEvents(1000 - SAMPLES.length) : [])];
 
+  const seedUser = { email: { endsWith: EMAIL_DOMAIN } };
+  const withImage = await db.event.findMany({
+    where: { organizer: seedUser, imageKey: { not: null } },
+    select: { imageKey: true },
+  });
+
   await db.$transaction(async (tx) => {
-    const seedUser = { email: { endsWith: EMAIL_DOMAIN } };
     // 画面から登録したユーザーのイベントは残るため、消える申込の分だけ申込数を減らす
     await tx.$executeRaw`
       UPDATE events SET registration_count = registration_count - removed.count
@@ -204,6 +210,8 @@ async function main() {
       })),
     });
   });
+  // 消したイベントの画像が残り続けないようにする
+  for (const { imageKey } of withImage) await rm(`.data/images/${imageKey}`, { force: true });
   console.log(`ユーザー${users.length}人、イベント${events.length}件を作りました`);
 }
 

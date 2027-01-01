@@ -40,7 +40,9 @@ beforeEach(async () => {
   await resetDb();
   organizerId = await createUser("haruka");
   otherId = await createUser("minami");
-  eventId = (await createEvent(organizerId, input)).id;
+  const created = await createEvent(organizerId, input);
+  if (!created.ok) throw new Error(created.code);
+  eventId = created.data.id;
 });
 afterAll(() => getDb().$disconnect());
 
@@ -50,6 +52,7 @@ describe("投稿と取得", () => {
       ...input,
       id: eventId,
       registrationCount: 0,
+      imageUrl: null,
       // メールアドレスは含まない
       organizer: { id: organizerId, displayName: "haruka" },
     });

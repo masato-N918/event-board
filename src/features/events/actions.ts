@@ -7,6 +7,7 @@ import { createEventSchema, type EventInput } from "@/features/events/schema";
 import type { ActionResult } from "@/lib/action-result";
 import { type NoticeKey, withNotice } from "@/lib/notices";
 import { getCurrentUser } from "@/server/current-user";
+import type { ImageChange } from "@/server/event-image";
 import * as events from "@/server/events";
 
 function parseInput(
@@ -18,6 +19,19 @@ function parseInput(
   if (input.success) return { ok: true, data: input.data };
   const { fieldErrors } = z.flattenError(input.error);
   return { ok: false, code: "VALIDATION_ERROR", fieldErrors };
+}
+
+/** 画像の扱いを読む。投稿の画面と、画像のないイベントの編集では `imageAction` を送らない。 */
+function parseImageChange(formData: FormData): ActionResult<ImageChange> {
+  const action = formData.get("imageAction");
+  const file = formData.get("image");
+  if (action === "keep" || action === "remove") return { ok: true, data: { kind: action } };
+  // ファイルを選ばなくても、名前が空で大きさが0のファイルが送られる
+  if (file instanceof File && (file.size > 0 || file.name !== "")) {
+    return { ok: true, data: { kind: "replace", file } };
+  }
+  if (action === "replace") return { ok: false, code: "IMAGE_INVALID" };
+  return { ok: true, data: { kind: "keep" } };
 }
 
 /** ブラウザに残っている古い画面を捨ててから移る。「戻る」で変更前の内容を見せないため。 */
@@ -32,8 +46,11 @@ export async function createEvent(formData: FormData): Promise<ActionResult> {
 
   const input = parseInput(formData, new Date());
   if (!input.ok) return input;
-  const { id } = await events.createEvent(user.id, input.data);
-  finish(`/events/${id}`, "created");
+  const image = parseImageChange(formData);
+  if (!image.ok) return image;
+  const result = await events.createEvent(user.id, input.data, image.data);
+  if (!result.ok) return result;
+  finish(`/events/${result.data.id}`, "created");
 }
 
 export async function updateEvent(eventId: string, formData: FormData): Promise<ActionResult> {
@@ -46,7 +63,9 @@ export async function updateEvent(eventId: string, formData: FormData): Promise<
   if (!event.ok) return event;
   const input = parseInput(formData, now, event.data.registrationDeadline);
   if (!input.ok) return input;
-  const result = await events.updateEvent(event.data.id, user.id, input.data, now);
+  const image = parseImageChange(formData);
+  if (!image.ok) return image;
+  const result = await events.updateEvent(event.data.id, user.id, input.data, now, image.data);
   if (!result.ok) return result;
   finish(`/events/${event.data.id}`, "updated");
 }

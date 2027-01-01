@@ -139,6 +139,8 @@
 | 入力チェック | Zod | 4.6.7 | 画面とサーバーで同じ定義を使える |
 | スタイル | Tailwind CSS / `@tailwindcss/postcss` | 4.3.5 | 部品ごとに見た目をまとめて書ける |
 | 画像 | Amazon S3 | — | 非公開のまま、署名付き URL で安全に表示できる |
+| | sharp | 0.35.6 | 画像の向きの補正・縮小・WebP への変換と、メタデータの削除ができる。Next.js も同じ版を使う |
+| | `@aws-sdk/client-s3` / `@aws-sdk/s3-request-presigner` | 3.1200.0 | AWS の公式。S3 への保存と、署名付き URL の作成に使う |
 | テスト | Vitest / Vite | 5.1.2 / 8.4.6 | 業務ルールを自動で確認できる |
 | | Playwright | 1.66.1 | 画面の操作を自動で確認できる |
 | 静的チェック | ESLint / `eslint-config-next` | 10.17.0 / 16.5.3 | 9 はサポートが終了している |
@@ -147,7 +149,6 @@
 | | Terraform / AWS provider | 1.17.3 / 6.75.0 | 構築と削除を繰り返せる |
 
 - Docker イメージは `postgres:18.7-bookworm` を使う。
-- 画像の加工・S3 への接続に使うライブラリは、実装する段階8で決めて、この表に追加する。
 
 DB の操作では Drizzle・Kysely・Prisma 8 も比べた。Drizzle は破壊的変更を含む 1.0 の公開が近く、Kysely はマイグレーションを手で書く必要があり、Prisma 8 は公開直後のため、長くサポートされる Prisma 7 を選んだ。
 

@@ -3,8 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { secondaryButton } from "@/components/button-styles";
-import { CategoryArt } from "@/components/category-art";
 import { CategoryTag, StatusBadge } from "@/components/event-badges";
+import { EventImage } from "@/components/event-image";
 import { FlashNotice } from "@/components/flash-notice";
 import { DeleteEventButton } from "@/features/events/delete-event-button";
 import { CommentSection } from "@/features/comments/comment-section";
@@ -57,7 +57,7 @@ export default async function Page({ params, searchParams }: PageProps<"/events/
       {/* 狭い画面では、概要 → 開催の情報 → 申込 → 説明 → コメント の順に並べる */}
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_21rem] lg:grid-rows-[auto_auto_1fr]">
         <section className={`${panel} overflow-hidden`}>
-          <CategoryArt category={event.category} />
+          <EventImage event={event} />
           <div className="space-y-3 p-5">
             <p className="flex flex-wrap items-center gap-3">
               <StatusBadge status={getEventStatus(event, now)} />

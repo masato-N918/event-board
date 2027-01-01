@@ -7,6 +7,8 @@ import type { EventCategory } from "@/lib/event-category";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { isUuid } from "@/lib/uuid";
 import { getDb } from "@/server/db";
+import { deleteImage, type ImageChange, saveImage } from "@/server/event-image";
+import { getImageStorage } from "@/server/image-storage";
 
 export type EventDetail = {
   id: string;
@@ -19,6 +21,8 @@ export type EventDetail = {
   capacity: number;
   registrationCount: number;
   registrationDeadline: Date;
+  /** 画像を表示する URL。S3 では10分で切れるため、保存しない */
+  imageUrl: string | null;
   organizer: { id: string; displayName: string };
 };
 
@@ -35,7 +39,19 @@ export const eventSummarySelect = {
   capacity: true,
   registrationCount: true,
   registrationDeadline: true,
+  imageKey: true,
 } satisfies Prisma.EventSelect;
+
+/** 保存名を、表示する URL に置き換える。SQL も通信も行わないため、件数分呼んでもよい。 */
+export async function withImageUrl<T extends { imageKey: string | null }>({
+  imageKey,
+  ...event
+}: T): Promise<Omit<T, "imageKey"> & { imageUrl: string | null }> {
+  return {
+    ...event,
+    imageUrl: imageKey === null ? null : await getImageStorage().getUrl(imageKey),
+  };
+}
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const startOfDay = (date: string) => new Date(`${date}T00:00:00+09:00`);
@@ -76,21 +92,67 @@ export async function listEvents(
     }),
     db.event.count({ where }),
   ]);
-  return { events, total };
+  return { events: await Promise.all(events.map(withImageUrl)), total };
 }
 
 /** 入力は `createEventSchema` で検査したものを渡す。 */
-export async function createEvent(userId: string, input: EventInput): Promise<{ id: string }> {
-  return getDb().event.create({
-    data: { ...input, organizerId: userId },
-    select: { id: true },
+export async function createEvent(
+  userId: string,
+  input: EventInput,
+  image: ImageChange = { kind: "keep" },
+): Promise<ActionResult<{ id: string }>> {
+  return withNewImage(image, async (imageData) => {
+    const event = await getDb().event.create({
+      data: { ...input, ...imageData, organizerId: userId },
+      select: { id: true },
+    });
+    return { ok: true, data: event };
+  });
+}
+
+/**
+ * 新しい画像を保存してから `update` を実行し、失敗したら保存した画像を消す。
+ * この順番なら、「画像がないのに DB が指している」状態にならない。
+ */
+async function withNewImage<T>(
+  image: ImageChange,
+  update: (data: { imageKey?: string | null }) => Promise<ActionResult<T>>,
+): Promise<ActionResult<T>> {
+  if (image.kind === "keep") return update({});
+  if (image.kind === "remove") return update({ imageKey: null });
+
+  const saved = await saveImage(image.file);
+  if (!saved.ok) return saved;
+  let isUpdated = false;
+  try {
+    const result = await update({ imageKey: saved.data });
+    isUpdated = result.ok;
+    return result;
+  } finally {
+    if (!isUpdated) await deleteImage(saved.data);
+  }
+}
+
+/**
+ * 条件に合うイベントを更新し、更新できたかどうかと、更新する前の画像を返す。
+ * 行を押さえてから読むのは、同時に差し替えられたときに、消し忘れる画像が出ないようにするため。
+ */
+async function updateAndGetOldImage(
+  where: Prisma.EventWhereInput & { id: string },
+  data: Prisma.EventUpdateManyMutationInput,
+): Promise<{ isUpdated: boolean; oldKey: string | null }> {
+  return getDb().$transaction(async (tx) => {
+    const rows = await tx.$queryRaw<{ image_key: string | null }[]>`
+      SELECT image_key FROM events WHERE id = ${where.id}::uuid FOR NO KEY UPDATE`;
+    const { count } = await tx.event.updateMany({ where, data });
+    return { isUpdated: count === 1, oldKey: rows[0]?.image_key ?? null };
   });
 }
 
 /** 削除されたイベントは、ないものとして `null` を返す。 */
 export async function getEvent(id: string): Promise<EventDetail | null> {
   if (!isUuid(id)) return null;
-  return getDb().event.findUnique({
+  const event = await getDb().event.findUnique({
     where: { id, canceledAt: null },
     select: {
       id: true,
@@ -103,9 +165,11 @@ export async function getEvent(id: string): Promise<EventDetail | null> {
       capacity: true,
       registrationCount: true,
       registrationDeadline: true,
+      imageKey: true,
       organizer: { select: { id: true, displayName: true } },
     },
   });
+  return event && withImageUrl(event);
 }
 
 /** 編集・削除できるイベントを返す。できないときは、その理由を返す。 */
@@ -134,27 +198,36 @@ export async function updateEvent(
   userId: string,
   input: EventInput,
   now: Date,
+  image: ImageChange = { kind: "keep" },
 ): Promise<ActionResult> {
   if (!isUuid(id)) return { ok: false, code: "NOT_FOUND" };
-  const { count } = await getDb().event.updateMany({
-    where: { ...editableBy(id, userId, now), registrationCount: { lte: input.capacity } },
-    data: input,
-  });
-  if (count === 1) return { ok: true, data: undefined };
+  return withNewImage(image, async (imageData) => {
+    const { isUpdated, oldKey } = await updateAndGetOldImage(
+      { ...editableBy(id, userId, now), registrationCount: { lte: input.capacity } },
+      { ...input, ...imageData },
+    );
+    if (isUpdated) {
+      if (image.kind !== "keep" && oldKey) await deleteImage(oldKey);
+      return { ok: true, data: undefined };
+    }
 
-  const current = await getEditableEvent(id, userId, now);
-  // 主催者・開始前・未削除のどれにも問題がなければ、残る条件は定員だけ
-  return current.ok ? { ok: false, code: "CAPACITY_BELOW_COUNT" } : current;
+    const current = await getEditableEvent(id, userId, now);
+    // 主催者・開始前・未削除のどれにも問題がなければ、残る条件は定員だけ
+    return current.ok ? { ok: false, code: "CAPACITY_BELOW_COUNT" } : current;
+  });
 }
 
-/** 行は残し、削除した日時を入れる。申込済みの人のマイページに「開催中止」と出すため。 */
+/** 行は残し、画像を消して、削除した日時を入れる。申込済みの人のマイページに「開催中止」と出すため。 */
 export async function cancelEvent(id: string, userId: string, now: Date): Promise<ActionResult> {
   if (!isUuid(id)) return { ok: false, code: "NOT_FOUND" };
-  const { count } = await getDb().event.updateMany({
-    where: editableBy(id, userId, now),
-    data: { canceledAt: now },
+  const { isUpdated, oldKey } = await updateAndGetOldImage(editableBy(id, userId, now), {
+    canceledAt: now,
+    imageKey: null,
   });
-  if (count === 1) return { ok: true, data: undefined };
+  if (isUpdated) {
+    if (oldKey) await deleteImage(oldKey);
+    return { ok: true, data: undefined };
+  }
 
   const current = await getEditableEvent(id, userId, now);
   // 開始や削除の状態は元に戻らないため、ここで「できる」になることはない

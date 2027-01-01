@@ -5,6 +5,8 @@ const NOTICES = {
   deleted: "イベントを削除しました",
   registered: "申し込みました",
   unregistered: "申込を取り消しました",
+  commented: "コメントを投稿しました",
+  uncommented: "コメントを削除しました",
   unfavorited: "お気に入りから外しました",
 };
 

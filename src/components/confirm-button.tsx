@@ -5,25 +5,30 @@ import { dangerButton, secondaryButton } from "@/components/button-styles";
 import { SubmitButton } from "@/components/submit-button";
 
 type Props = {
-  label: string;
+  label: ReactNode;
   title: string;
   confirmLabel: string;
   action: () => void;
+  /** 開くボタンの見た目。既定は、欄の幅いっぱいの赤いボタン */
+  className?: string;
   /** 確認の文と、操作に失敗したときの文言。 */
   children?: ReactNode;
 };
 
 /** 元に戻せない操作のボタン。押すと確認を出し、確かめてから実行する。 */
-export function ConfirmButton({ label, title, confirmLabel, action, children }: Props) {
+export function ConfirmButton({
+  label,
+  title,
+  confirmLabel,
+  action,
+  className = `${dangerButton} w-full`,
+  children,
+}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   return (
     <>
-      <button
-        type="button"
-        onClick={() => dialog.current?.showModal()}
-        className={`${dangerButton} w-full`}
-      >
+      <button type="button" onClick={() => dialog.current?.showModal()} className={className}>
         {label}
       </button>
       {/* Esc で閉じることと、閉じたあと元のボタンに戻ることは、dialog の標準の動き */}

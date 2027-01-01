@@ -9,3 +9,40 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// 文字数などの CHECK 制約はここに書けないため、マイグレーションの SQL にある
+
+model User {
+  id           String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  displayName  String    @map("display_name")
+  /// 大文字と小文字を区別し、入力のまま保存する
+  email        String    @unique
+  passwordHash String    @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions     Session[]
+
+  @@map("users")
+}
+
+model Session {
+  /// Cookie の値を SHA-256 でハッシュ化したもの
+  tokenHash String   @id @map("token_hash")
+  userId    String   @map("user_id") @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+/// 登録のないメールアドレスも記録するため、users への外部キーは付けない
+model LoginAttempt {
+  email        String   @id
+  failedCount  Int      @map("failed_count")
+  lastFailedAt DateTime @map("last_failed_at") @db.Timestamptz(3)
+
+  @@index([lastFailedAt])
+  @@map("login_attempts")
+}

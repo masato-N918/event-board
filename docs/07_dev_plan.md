@@ -34,6 +34,10 @@
 - PostgreSQL 18 の Docker イメージでは、ボリュームを `/var/lib/postgresql` に付ける（17 までの `/var/lib/postgresql/data` から変わった）。
 - ESLint 10 のインストール時に、対応する版についての警告（`ERESOLVE`）が出る。`eslint-config-next` に含まれるプラグインの宣言が古いためで、lint は動く。
 
+### 段階5で置いた仮の画面
+
+- `/events/new` と `/mypage` は、ログインの確認と「準備中です」の表示だけ。段階6・7で中身を作る。
+
 ## 2. テスト方針
 
 | 種類 | 対象 | 道具 |

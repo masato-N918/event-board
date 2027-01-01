@@ -76,6 +76,7 @@ sequenceDiagram
 |---|---|---|---|---|
 | `listEvents` | 読み取り | 検索条件（F03）、ページ | イベント、全件数 | 不要 |
 | `getEvent` | 読み取り | イベント ID | イベントの内容。なければ `null` | 不要 |
+| `getEditableEvent` | 読み取り | イベント ID | イベントの内容。編集できないときは、その理由（9章のエラーコード） | 必要（主催者） |
 | `createEvent` | Server Action | 4章の項目 | 作成し、S02 へ移る | 必要 |
 | `updateEvent` | Server Action | イベント ID、4章の項目 | 更新し、S02 へ移る | 必要（主催者） |
 | `cancelEvent` | Server Action | イベント ID | 削除し、S06 へ移る | 必要（主催者） |

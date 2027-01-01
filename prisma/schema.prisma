@@ -2,8 +2,10 @@
 // 定義は docs/04_database.md に合わせる。
 
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  // prisma/seed.ts を Node.js だけで動かすため。拡張子がないと読み込めない
+  importFileExtension = "ts"
 }
 
 datasource db {
@@ -21,6 +23,7 @@ model User {
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions     Session[]
+  events       Event[]
 
   @@map("users")
 }
@@ -45,4 +48,40 @@ model LoginAttempt {
 
   @@index([lastFailedAt])
   @@map("login_attempts")
+}
+
+enum EventCategory {
+  study
+  social
+  sports
+  arts
+  community
+  other
+
+  @@map("event_category")
+}
+
+model Event {
+  id                   String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizerId          String        @map("organizer_id") @db.Uuid
+  title                String
+  description          String
+  category             EventCategory
+  startsAt             DateTime      @map("starts_at") @db.Timestamptz(3)
+  endsAt               DateTime      @map("ends_at") @db.Timestamptz(3)
+  location             String
+  capacity             Int
+  /// 申込数。申込の行数と必ず一致させる
+  registrationCount    Int           @default(0) @map("registration_count")
+  registrationDeadline DateTime      @map("registration_deadline") @db.Timestamptz(3)
+  imageKey             String?       @map("image_key")
+  /// 主催者が削除した日時。空なら有効なイベント
+  canceledAt           DateTime?     @map("canceled_at") @db.Timestamptz(3)
+  createdAt            DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt            DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organizer            User          @relation(fields: [organizerId], references: [id], onDelete: Restrict)
+
+  @@index([startsAt, id])
+  @@index([organizerId, startsAt, id])
+  @@map("events")
 }

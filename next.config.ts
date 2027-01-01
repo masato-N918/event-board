@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // 開発ルールは CLAUDE.md にまとめるため、AGENTS.md を自動で作らせない
   agentRules: false,
+  // 既定では、開発中に Server Action の引数（パスワードを含む）がターミナルに出る
+  logging: { serverFunctions: false },
   experimental: { agentUpgrade: false },
 };
 

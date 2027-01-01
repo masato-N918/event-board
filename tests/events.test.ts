@@ -118,7 +118,7 @@ describe("定員と申込数", () => {
     expect((await updateEvent(eventId, organizerId, { ...input, capacity: 3 }, NOW)).ok).toBe(true);
   });
 
-  // 申込の処理は段階7で作るため、ここでは申込数を増やす SQL を途中で止めて、必ず重なるようにする
+  // 申込と同じ SQL を途中で止めて、編集と必ず重なるようにする
   it("申込の途中で定員を減らそうとすると、申込の確定を待ってから断る", async () => {
     await setCount(4);
     const { DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD } = process.env;

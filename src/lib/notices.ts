@@ -3,6 +3,8 @@ const NOTICES = {
   created: "イベントを投稿しました",
   updated: "イベントを保存しました",
   deleted: "イベントを削除しました",
+  registered: "申し込みました",
+  unregistered: "申込を取り消しました",
 };
 
 export type NoticeKey = keyof typeof NOTICES;

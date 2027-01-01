@@ -8,7 +8,12 @@ export type ErrorCode =
   | "INVALID_CREDENTIALS"
   | "LOGIN_LOCKED"
   | "EVENT_STARTED"
-  | "CAPACITY_BELOW_COUNT";
+  | "CAPACITY_BELOW_COUNT"
+  | "OWN_EVENT"
+  | "ALREADY_REGISTERED"
+  | "NOT_REGISTERED"
+  | "REGISTRATION_CLOSED"
+  | "EVENT_FULL";
 
 /** 想定内の失敗は、例外ではなくこの形で返す。 */
 export type ActionResult<T = undefined> =

@@ -9,7 +9,7 @@ export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
   open: "受付中",
 };
 
-type EventState = {
+export type EventState = {
   canceledAt?: Date | null;
   startsAt: Date;
   endsAt: Date;

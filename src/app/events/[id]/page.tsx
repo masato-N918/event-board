@@ -7,11 +7,14 @@ import { CategoryArt } from "@/components/category-art";
 import { CategoryTag, StatusBadge } from "@/components/event-badges";
 import { FlashNotice } from "@/components/flash-notice";
 import { DeleteEventButton } from "@/features/events/delete-event-button";
+import { RegistrationPanel } from "@/features/registrations/registration-panel";
 import { formatDateTime, formatPeriod } from "@/lib/date-time";
 import { getEventStatus } from "@/lib/event-status";
 import { getNotice } from "@/lib/notices";
+import { getRegistrationView } from "@/lib/registration-view";
 import { getCurrentUser } from "@/server/current-user";
 import { getEvent } from "@/server/events";
+import { isRegistered } from "@/server/registrations";
 
 // タイトルと本文の両方で使うため、1回の表示で1度だけ取得する
 const loadEvent = cache(getEvent);
@@ -28,6 +31,7 @@ export default async function Page({ params, searchParams }: PageProps<"/events/
   if (!event) notFound();
 
   const user = await getCurrentUser();
+  const hasRegistered = user ? await isRegistered(event.id, user.id) : false;
   const now = new Date();
   const notice = getNotice((await searchParams).notice);
   const isOrganizer = user?.id === event.organizer.id;
@@ -77,9 +81,12 @@ export default async function Page({ params, searchParams }: PageProps<"/events/
             </dl>
           </section>
 
-          {isOrganizer && (
+          {isOrganizer ? (
             <section aria-label="主催者の操作" className={`${panel} flex flex-col gap-3 p-5`}>
               <p className="font-bold">あなたが主催するイベントです</p>
+              <Link href={`/events/${event.id}/attendees`} className={`${secondaryButton} w-full`}>
+                参加者を見る
+              </Link>
               {canEdit && (
                 <>
                   <Link href={`/events/${event.id}/edit`} className={`${secondaryButton} w-full`}>
@@ -88,6 +95,17 @@ export default async function Page({ params, searchParams }: PageProps<"/events/
                   <DeleteEventButton eventId={event.id} />
                 </>
               )}
+            </section>
+          ) : (
+            <section aria-label="申込" className={`${panel} flex flex-col gap-3 p-5`}>
+              <RegistrationPanel
+                eventId={event.id}
+                view={getRegistrationView(
+                  event,
+                  { isLoggedIn: user !== null, isRegistered: hasRegistered },
+                  now,
+                )}
+              />
             </section>
           )}
         </div>

@@ -35,7 +35,7 @@ const at = (offset: number) => new Date(now + offset);
 
 type EventData = Omit<Prisma.EventCreateManyInput, "organizerId">;
 
-// 申込の行は、そのテーブルを作る段階7で追加する。それまでは申込数だけを入れる
+// 申込の行は、申込数に合わせて main で作る。主催者以外の2人に割り振るため、申込数は2まで
 const SAMPLES: EventData[] = [
   {
     title: "金曜夜のもくもく会",
@@ -142,16 +142,36 @@ async function main() {
   const events = [...SAMPLES, ...(isLarge ? createLargeEvents(1000 - SAMPLES.length) : [])];
 
   await db.$transaction(async (tx) => {
-    await tx.event.deleteMany({ where: { organizer: { email: { endsWith: EMAIL_DOMAIN } } } });
-    await tx.user.deleteMany({ where: { email: { endsWith: EMAIL_DOMAIN } } });
+    const seedUser = { email: { endsWith: EMAIL_DOMAIN } };
+    // 画面から登録したユーザーのイベントは残るため、消える申込の分だけ申込数を減らす
+    await tx.$executeRaw`
+      UPDATE events SET registration_count = registration_count - removed.count
+      FROM (
+        SELECT r.event_id, count(*)::int AS count
+        FROM event_registrations r JOIN users u ON u.id = r.user_id
+        WHERE u.email LIKE ${`%${EMAIL_DOMAIN}`}
+        GROUP BY r.event_id
+      ) AS removed
+      WHERE events.id = removed.event_id`;
+    await tx.eventRegistration.deleteMany({
+      where: { OR: [{ user: seedUser }, { event: { organizer: seedUser } }] },
+    });
+    await tx.event.deleteMany({ where: { organizer: seedUser } });
+    await tx.user.deleteMany({ where: seedUser });
     const created = await tx.user.createManyAndReturn({ data: users, select: { id: true } });
-    await tx.event.createMany({
+    const createdEvents = await tx.event.createManyAndReturn({
+      select: { id: true, registrationCount: true },
       data: events.map((event, i) => {
         // 状態の見本はすべて1人目が主催し、残りは全員に割り振る
         const organizer = created[i < SAMPLES.length ? 0 : i % created.length];
         if (!organizer) throw new Error("ユーザーを作れませんでした");
         return { ...event, organizerId: organizer.id };
       }),
+    });
+    await tx.eventRegistration.createMany({
+      data: createdEvents.flatMap(({ id, registrationCount }) =>
+        created.slice(1, 1 + registrationCount).map((user) => ({ eventId: id, userId: user.id })),
+      ),
     });
   });
   console.log(`ユーザー${users.length}人、イベント${events.length}件を作りました`);

@@ -114,7 +114,7 @@ flowchart LR
 |---|---|---|---|---|
 | F01 | BR-01 | NFR-01, NFR-02, NFR-07, NFR-51 | S07, S08 | users, sessions, login_attempts |
 | F02 | BR-02 | NFR-03, NFR-04, NFR-20 | S01〜S04 | events, users |
-| F03 | BR-03 | NFR-20, NFR-21 | S01 | events, users |
+| F03 | BR-03 | NFR-20, NFR-21 | S01 | events |
 | F04 | BR-02 | NFR-03, NFR-05 | S01〜S04, S06 | events |
 | F05 | BR-04 | NFR-03, NFR-10, NFR-11 | S02, S05 | events, event_registrations, users |
 | F06 | BR-05 | NFR-03, NFR-11 | S02, S06 | event_favorites, events |

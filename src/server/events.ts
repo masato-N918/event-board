@@ -1,7 +1,10 @@
 import "server-only";
 import type { EventInput } from "@/features/events/schema";
+import type { EventConditions } from "@/features/events/search-params";
+import type { Prisma } from "@/generated/prisma/client";
 import type { ActionResult } from "@/lib/action-result";
 import type { EventCategory } from "@/lib/event-category";
+import { PAGE_SIZE } from "@/lib/pagination";
 import { isUuid } from "@/lib/uuid";
 import { getDb } from "@/server/db";
 
@@ -18,6 +21,61 @@ export type EventDetail = {
   registrationDeadline: Date;
   organizer: { id: string; displayName: string };
 };
+
+/** カードに出す項目。長い説明は読まない。 */
+export type EventSummary = Omit<EventDetail, "description" | "organizer">;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const startOfDay = (date: string) => new Date(`${date}T00:00:00+09:00`);
+
+/** LIKE で特別な意味を持つ文字を、普通の文字として探せるようにする。Prisma は打ち消さない。 */
+const escapeLike = (text: string) => text.replace(/[\\%_]/g, "\\$&");
+
+/** これから始まるイベントを、開始日時の近い順に1ページ分と、条件に合う全件数を返す。 */
+export async function listEvents(
+  { q, category, from, to, available }: EventConditions,
+  page: number,
+  now: Date,
+): Promise<{ events: EventSummary[]; total: number }> {
+  const db = getDb();
+  const filters: Prisma.EventWhereInput[] = [{ startsAt: { gt: now } }];
+  if (q) {
+    const contains = { contains: escapeLike(q), mode: "insensitive" } as const;
+    filters.push({ OR: [{ title: contains }, { description: contains }, { location: contains }] });
+  }
+  if (category) filters.push({ category });
+  if (from) filters.push({ startsAt: { gte: startOfDay(from) } });
+  if (to) filters.push({ startsAt: { lt: new Date(startOfDay(to).getTime() + DAY_MS) } });
+  if (available) {
+    filters.push({
+      registrationDeadline: { gt: now },
+      registrationCount: { lt: db.event.fields.capacity },
+    });
+  }
+  const where = { canceledAt: null, AND: filters };
+
+  const [events, total] = await Promise.all([
+    db.event.findMany({
+      where,
+      orderBy: [{ startsAt: "asc" }, { id: "asc" }],
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        startsAt: true,
+        endsAt: true,
+        location: true,
+        capacity: true,
+        registrationCount: true,
+        registrationDeadline: true,
+      },
+    }),
+    db.event.count({ where }),
+  ]);
+  return { events, total };
+}
 
 /** 入力は `createEventSchema` で検査したものを渡す。 */
 export async function createEvent(userId: string, input: EventInput): Promise<{ id: string }> {

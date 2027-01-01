@@ -107,6 +107,13 @@ const SAMPLES: EventData[] = [
   },
 ];
 
+/** 1件目のイベントに付けるコメント。`author` は何人目のユーザーか（0が主催者）。古い順 */
+const COMMENTS = [
+  { author: 2, body: "自転車で行きたいのですが、とめる場所はありますか？" },
+  { author: 0, body: "ご質問ありがとうございます。\n駐輪場は建物の裏にあります。" },
+  { author: 1, body: "はじめて参加します。よろしくお願いします！" },
+];
+
 function createLargeEvents(count: number): EventData[] {
   const categories = ["study", "social", "sports", "arts", "community", "other"] as const;
   return Array.from({ length: count }, (_, i) => {
@@ -156,6 +163,8 @@ async function main() {
     const related = { OR: [{ user: seedUser }, { event: { organizer: seedUser } }] };
     await tx.eventRegistration.deleteMany({ where: related });
     await tx.eventFavorite.deleteMany({ where: related });
+    await tx.eventLike.deleteMany({ where: related });
+    await tx.comment.deleteMany({ where: related });
     await tx.event.deleteMany({ where: { organizer: seedUser } });
     await tx.user.deleteMany({ where: seedUser });
     const created = await tx.user.createManyAndReturn({ data: users, select: { id: true } });
@@ -180,6 +189,19 @@ async function main() {
       data: createdEvents
         .slice(0, SAMPLES.length)
         .map(({ id }) => ({ eventId: id, userId: favoriteUser.id })),
+    });
+    const firstEvent = createdEvents[0];
+    if (!firstEvent) throw new Error("イベントを作れませんでした");
+    await tx.eventLike.createMany({
+      data: created.slice(1, 3).map((user) => ({ eventId: firstEvent.id, userId: user.id })),
+    });
+    await tx.comment.createMany({
+      data: COMMENTS.map(({ author, body }, i) => ({
+        eventId: firstEvent.id,
+        userId: created[author]?.id ?? favoriteUser.id,
+        body,
+        createdAt: at((i - COMMENTS.length) * HOUR),
+      })),
     });
   });
   console.log(`ユーザー${users.length}人、イベント${events.length}件を作りました`);

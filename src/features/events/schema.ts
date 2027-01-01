@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { parseDateTimeInput } from "@/lib/date-time";
 import { EVENT_CATEGORIES } from "@/lib/event-category";
-import { normalizeText } from "@/lib/normalize-text";
-import { countCharacters } from "@/lib/text-length";
+import { requiredText } from "@/lib/required-text";
 
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 2000;
@@ -20,19 +19,6 @@ const MESSAGES = {
   registrationDeadline: "申込締切は現在より後で、開始日時以前にしてください",
 };
 
-const text = (max: number, error: string) =>
-  z
-    .string({ error })
-    .transform(normalizeText)
-    .refine(
-      (value) => {
-        const length = countCharacters(value);
-        // NUL 文字は PostgreSQL に保存できない
-        return length >= 1 && length <= max && !value.includes("\0");
-      },
-      { error },
-    );
-
 const dateTime = (error: string) =>
   z.string({ error }).transform((value, context) => {
     const date = parseDateTimeInput(value);
@@ -49,14 +35,14 @@ type Options = {
 
 export function createEventSchema({ now, currentDeadline }: Options) {
   const fields = z.object({
-    title: text(TITLE_MAX, MESSAGES.title),
-    description: text(DESCRIPTION_MAX, MESSAGES.description),
+    title: requiredText(TITLE_MAX, MESSAGES.title),
+    description: requiredText(DESCRIPTION_MAX, MESSAGES.description),
     category: z.enum(EVENT_CATEGORIES, { error: MESSAGES.category }),
     startsAt: dateTime(MESSAGES.startsAt).refine((startsAt) => startsAt > now, {
       error: MESSAGES.startsAt,
     }),
     endsAt: dateTime(MESSAGES.endsAt),
-    location: text(LOCATION_MAX, MESSAGES.location),
+    location: requiredText(LOCATION_MAX, MESSAGES.location),
     capacity: z
       .string({ error: MESSAGES.capacity })
       .trim()

@@ -26,6 +26,8 @@ model User {
   events        Event[]
   registrations EventRegistration[]
   favorites     EventFavorite[]
+  likes         EventLike[]
+  comments      Comment[]
 
   @@map("users")
 }
@@ -84,6 +86,8 @@ model Event {
   organizer            User                @relation(fields: [organizerId], references: [id], onDelete: Restrict)
   registrations        EventRegistration[]
   favorites            EventFavorite[]
+  likes                EventLike[]
+  comments             Comment[]
 
   @@index([startsAt, id])
   @@index([organizerId, startsAt, id])
@@ -114,4 +118,29 @@ model EventFavorite {
   @@id([eventId, userId])
   @@index([userId])
   @@map("event_favorites")
+}
+
+/// 件数は列に持たず、行を数える
+model EventLike {
+  eventId   String   @map("event_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@id([eventId, userId])
+  @@map("event_likes")
+}
+
+model Comment {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  eventId   String   @map("event_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Restrict)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([eventId, createdAt, id])
+  @@map("comments")
 }

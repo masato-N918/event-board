@@ -5,6 +5,7 @@ const NOTICES = {
   deleted: "イベントを削除しました",
   registered: "申し込みました",
   unregistered: "申込を取り消しました",
+  unfavorited: "お気に入りから外しました",
 };
 
 export type NoticeKey = keyof typeof NOTICES;
@@ -17,5 +18,5 @@ export function getNotice(value: unknown): string | null {
 }
 
 export function withNotice(path: string, key: NoticeKey): string {
-  return `${path}?notice=${key}`;
+  return `${path}${path.includes("?") ? "&" : "?"}notice=${key}`;
 }

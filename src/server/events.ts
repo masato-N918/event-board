@@ -25,6 +25,18 @@ export type EventDetail = {
 /** カードに出す項目。長い説明は読まない。 */
 export type EventSummary = Omit<EventDetail, "description" | "organizer">;
 
+export const eventSummarySelect = {
+  id: true,
+  title: true,
+  category: true,
+  startsAt: true,
+  endsAt: true,
+  location: true,
+  capacity: true,
+  registrationCount: true,
+  registrationDeadline: true,
+} satisfies Prisma.EventSelect;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 const startOfDay = (date: string) => new Date(`${date}T00:00:00+09:00`);
 
@@ -60,17 +72,7 @@ export async function listEvents(
       orderBy: [{ startsAt: "asc" }, { id: "asc" }],
       skip: (page - 1) * PAGE_SIZE,
       take: PAGE_SIZE,
-      select: {
-        id: true,
-        title: true,
-        category: true,
-        startsAt: true,
-        endsAt: true,
-        location: true,
-        capacity: true,
-        registrationCount: true,
-        registrationDeadline: true,
-      },
+      select: eventSummarySelect,
     }),
     db.event.count({ where }),
   ]);

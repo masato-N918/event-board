@@ -11,6 +11,8 @@ function createClient(): PrismaClient {
     database: env.DB_NAME,
     user: env.DB_USER,
     password: env.DB_PASSWORD,
+    // Prisma は日時をタイムゾーンなしで送る。DB の既定が UTC でなくても、ずれないようにする
+    options: "-c TimeZone=UTC",
     ssl: env.DB_SSL === "verify-full" ? { rejectUnauthorized: true } : false,
   });
   return new PrismaClient({ adapter });

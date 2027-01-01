@@ -131,6 +131,7 @@
 | 言語 | TypeScript | 6.0.3 | 7 は ESLint 用の道具（typescript-eslint）が未対応のため、6 を使う |
 | | `@types/node` / `@types/react` / `@types/react-dom` / `@types/pg` | 24.19.5 / 19.3.4 / 19.3.0 / 8.23.1 | Node.js・React・`pg` の型。本体の版に合わせる |
 | 実行環境 | Node.js（npm は同梱の 11.21.3） | 24.24.0 | 長期サポート版（2028年4月まで） |
+| パスワードのハッシュ化 | Node.js 標準の `crypto.argon2` | Node.js と同じ | 依存を増やさずに Argon2id を使える。24.7.0 で追加されたため、それより古い版では動かない |
 | 安全のための道具 | `server-only` | 0.0.1 | サーバー用の処理がブラウザ側に混ざったら、ビルドを失敗させる |
 | DB | PostgreSQL | 18.7 | 申込やコメントなど、関連の多いデータに向く。RDS でも同じ版を使える |
 | DB の操作 | Prisma（`prisma` / `@prisma/client` / `@prisma/adapter-pg`） | 7.10.1 | 型つきで操作でき、マイグレーションも管理できる。2028年6月まで修正が提供される |
@@ -146,7 +147,7 @@
 | | Terraform / AWS provider | 1.17.3 / 6.75.0 | 構築と削除を繰り返せる |
 
 - Docker イメージは `postgres:18.7-bookworm` を使う。
-- 画像の加工・S3 への接続・パスワードのハッシュ化に使うライブラリは、実装する段階（5・8）で決めて、この表に追加する。
+- 画像の加工・S3 への接続に使うライブラリは、実装する段階8で決めて、この表に追加する。
 
 DB の操作では Drizzle・Kysely・Prisma 8 も比べた。Drizzle は破壊的変更を含む 1.0 の公開が近く、Kysely はマイグレーションを手で書く必要があり、Prisma 8 は公開直後のため、長くサポートされる Prisma 7 を選んだ。
 

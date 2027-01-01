@@ -10,9 +10,11 @@ import { SubmitButton } from "@/components/submit-button";
 import { TextAreaField, TextField } from "@/components/text-field";
 import { useFocusFirstError } from "@/components/use-focus-first-error";
 import { createEvent, updateEvent } from "@/features/events/actions";
-import { CAPACITY_MESSAGE, getEventErrorMessage } from "@/features/events/messages";
+import { IMAGE_MAX_BYTES } from "@/features/events/image";
+import { ImageField } from "@/features/events/image-field";
+import { CAPACITY_MESSAGE, getEventErrorMessage, IMAGE_MESSAGES } from "@/features/events/messages";
 import { CAPACITY_MAX, DESCRIPTION_MAX, LOCATION_MAX, TITLE_MAX } from "@/features/events/schema";
-import { EVENT_CATEGORIES, EVENT_CATEGORY_LABELS } from "@/lib/event-category";
+import { EVENT_CATEGORIES, EVENT_CATEGORY_LABELS, type EventCategory } from "@/lib/event-category";
 import { buildAuthUrl } from "@/lib/safe-next-path";
 
 const FIELD_NAMES = [
@@ -49,11 +51,19 @@ type State = {
   values: EventFormValues;
   errors: Partial<Record<string, string[]>>;
   message: string | null;
+  /** 選んだ画像が送信で消えたため、選び直しが必要か */
+  hasLostImage: boolean;
+  imageAction: string;
 };
 
 type Props = {
   /** 編集のときだけ渡す */
-  editing?: { id: string; values: EventFormValues; registrationCount: number };
+  editing?: {
+    id: string;
+    values: EventFormValues;
+    registrationCount: number;
+    image: { title: string; category: EventCategory; imageUrl: string | null };
+  };
 };
 
 /** 投稿（S03）と編集（S04）で共通の入力欄。 */
@@ -63,6 +73,8 @@ export function EventForm({ editing }: Props) {
     values: editing?.values ?? EMPTY,
     errors: {},
     message: null,
+    hasLostImage: false,
+    imageAction: "keep",
   });
   const form = useFocusFirstError(state);
 
@@ -71,18 +83,33 @@ export function EventForm({ editing }: Props) {
     const values = { ...EMPTY };
     for (const name of FIELD_NAMES) values[name] = String(formData.get(name) ?? "");
 
+    const file = formData.get("image");
+    const imageAction = String(formData.get("imageAction") ?? "replace");
+    // 選んだあとで「そのまま」や「外す」に変えたときは、送っても使われない
+    const hasFile = imageAction === "replace" && file instanceof File && file.size > 0;
+    if (!hasFile) formData.delete("image");
+    const failed = { values, errors: {}, message: null, hasLostImage: hasFile, imageAction };
+    // 6MB を超える送信は、Server Action に届く前に拒否されるため、先に確かめる
+    if (hasFile && file.size > IMAGE_MAX_BYTES) {
+      return { ...failed, errors: { image: [IMAGE_MESSAGES.IMAGE_TOO_LARGE] } };
+    }
+
     const result = editing ? await updateEvent(editing.id, formData) : await createEvent(formData);
-    if (result.ok) return { values, errors: {}, message: null };
+    if (result.ok) return failed;
     switch (result.code) {
       case "VALIDATION_ERROR":
-        return { values, errors: result.fieldErrors ?? {}, message: null };
+        return { ...failed, errors: result.fieldErrors ?? {} };
       case "CAPACITY_BELOW_COUNT":
-        return { values, errors: { capacity: [CAPACITY_MESSAGE] }, message: null };
+        return { ...failed, errors: { capacity: [CAPACITY_MESSAGE] } };
+      case "IMAGE_TOO_LARGE":
+      case "IMAGE_INVALID":
+      case "IMAGE_UPLOAD_FAILED":
+        return { ...failed, errors: { image: [IMAGE_MESSAGES[result.code]] } };
       case "UNAUTHENTICATED":
         router.push(buildAuthUrl("/login", window.location.pathname));
-        return { values, errors: {}, message: null };
+        return failed;
       default:
-        return { values, errors: {}, message: getEventErrorMessage(result.code) };
+        return { ...failed, message: getEventErrorMessage(result.code) };
     }
   }
 
@@ -145,6 +172,12 @@ export function EventForm({ editing }: Props) {
           type="datetime-local"
         />
       </div>
+      <ImageField
+        current={editing?.image}
+        action={state.imageAction}
+        error={state.errors.image?.[0]}
+        hasLostImage={state.hasLostImage}
+      />
       <div className="flex flex-wrap gap-3">
         <SubmitButton className={primaryButton}>{editing ? "保存する" : "投稿する"}</SubmitButton>
         {editing && (

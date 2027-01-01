@@ -3,7 +3,7 @@ import type { MyPageSearch, MyPageTab } from "@/features/mypage/search-params";
 import type { Prisma } from "@/generated/prisma/client";
 import { PAGE_SIZE } from "@/lib/pagination";
 import { getDb } from "@/server/db";
-import { type EventSummary, eventSummarySelect } from "@/server/events";
+import { type EventSummary, eventSummarySelect, withImageUrl } from "@/server/events";
 
 export type MyEvent = EventSummary & { canceledAt: Date | null };
 
@@ -38,5 +38,5 @@ export async function listMyEvents(
     }),
     db.event.count({ where }),
   ]);
-  return { events, total };
+  return { events: await Promise.all(events.map(withImageUrl)), total };
 }

@@ -254,10 +254,10 @@ describe("編集と削除", () => {
     expect(await listFiles()).toEqual([(await findRow()).imageKey]);
   });
 
-  it("「差し替える」で画像を選ばなければ IMAGE_INVALID になり、元の画像が残る", async () => {
+  it("「差し替える」で画像を選ばなければ IMAGE_REQUIRED になり、元の画像が残る", async () => {
     const { id, key } = await post();
     const data = form({ imageAction: "replace", image: toFile("", "") });
-    expect(await updateEvent(id, data)).toEqual({ ok: false, code: "IMAGE_INVALID" });
+    expect(await updateEvent(id, data)).toEqual({ ok: false, code: "IMAGE_REQUIRED" });
     expect(await listFiles()).toEqual([key]);
   });
 

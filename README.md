@@ -25,6 +25,7 @@ cp .env.example .env          # 設定ファイルを作る（最初の1回だ�
 npm ci
 docker compose up -d --wait   # DB を起動する
 npm run db:deploy             # DB にマイグレーションを適用する
+npm run db:seed               # 開発用のデータを作る（省略してもよい）
 npm run dev
 ```
 
@@ -38,8 +39,11 @@ http://localhost:3000 を開くと初期画面が表示されます。
 | `npm test` | テスト。DB を起動しておく。開発用とは別の `event_board_test` を自動で作って使う |
 | `npm run build` | 本番用のビルド |
 | `npm run db:migrate` | `prisma/schema.prisma` の変更からマイグレーションを作り、適用する |
+| `npm run db:seed` | 開発用のデータを作り直す。`npm run db:seed -- --large` で、測定用にイベント1,000件・ユーザー100人にする |
 | `npm run db:generate` | Prisma のコードを作り直す。ブランチを切り替えて型が合わないときに使う |
 | `docker compose down` | DB を止める。データは残る |
+
+開発用のアカウントは `haruka@seed.example`（主催者）、`minami@seed.example`、`kenta@seed.example` の3つで、パスワードはどれも `password` です。`db:seed` はこの PC の DB でだけ動き、`@seed.example` のユーザーとそのイベントだけを作り直します。
 
 `npm ci` のときに出る ESLint の `ERESOLVE` の警告は、動作に影響しません。
 

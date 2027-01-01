@@ -6,7 +6,9 @@ export type ErrorCode =
   | "VALIDATION_ERROR"
   | "EMAIL_TAKEN"
   | "INVALID_CREDENTIALS"
-  | "LOGIN_LOCKED";
+  | "LOGIN_LOCKED"
+  | "EVENT_STARTED"
+  | "CAPACITY_BELOW_COUNT";
 
 /** 想定内の失敗は、例外ではなくこの形で返す。 */
 export type ActionResult<T = undefined> =

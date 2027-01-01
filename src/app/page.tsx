@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { primaryButton, secondaryButton } from "@/components/button-styles";
+import { EmptyPanel } from "@/components/empty-panel";
 import { EventCard } from "@/components/event-card";
 import { Pager } from "@/components/pager";
 import { SearchForm } from "@/features/events/search-form";
@@ -12,15 +12,6 @@ import { listEvents } from "@/server/events";
 
 // layout.tsx の template は同じ階層のページには効かないため、サイト名まで書く。
 export const metadata: Metadata = { title: { absolute: "イベント一覧 | つどいば" } };
-
-function Empty({ message, children }: { message: string; children: ReactNode }) {
-  return (
-    <div className="flex flex-col items-center gap-4 rounded-card border border-line bg-paper px-5 py-12 text-center">
-      <p>{message}</p>
-      {children}
-    </div>
-  );
-}
 
 export default async function Page({ searchParams }: PageProps<"/">) {
   const { conditions, page, errors } = parseEventSearch(await searchParams);
@@ -57,23 +48,23 @@ export default async function Page({ searchParams }: PageProps<"/">) {
           />
         </>
       ) : total > 0 ? (
-        <Empty message="このページにはイベントがありません">
+        <EmptyPanel message="このページにはイベントがありません">
           <Link href={firstPageUrl} className={secondaryButton}>
             1ページ目へ
           </Link>
-        </Empty>
+        </EmptyPanel>
       ) : firstPageUrl !== "/" ? (
-        <Empty message="条件に合うイベントが見つかりませんでした">
+        <EmptyPanel message="条件に合うイベントが見つかりませんでした">
           <Link href="/" className={secondaryButton}>
             条件を消す
           </Link>
-        </Empty>
+        </EmptyPanel>
       ) : (
-        <Empty message="これから開催されるイベントはまだありません">
+        <EmptyPanel message="これから開催されるイベントはまだありません">
           <Link href="/events/new" className={primaryButton}>
             イベントを投稿
           </Link>
-        </Empty>
+        </EmptyPanel>
       )}
     </main>
   );

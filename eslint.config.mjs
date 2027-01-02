@@ -8,5 +8,13 @@ export default defineConfig([
   ...nextTypescript,
   // 整形は Prettier に任せるため、ぶつかる規則を最後に無効にする
   prettier,
-  globalIgnores([".next/**", "out/**", "coverage/**", "next-env.d.ts", "src/generated/**"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "coverage/**",
+    "test-results/**",
+    "playwright-report/**",
+    "next-env.d.ts",
+    "src/generated/**",
+  ]),
 ]);

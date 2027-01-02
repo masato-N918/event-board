@@ -3,7 +3,7 @@
 勉強会や交流会などのイベントを掲示し、定員つきで参加者を募集できるアプリです。
 誰でも主催者にも参加者にもなれます。
 
-> 開発中です。アプリの機能はひととおり動きます。E2E テストと、AWS での動作確認はこれから行います。
+> 開発中です。アプリの機能はひととおり動きます。AWS での動作確認はこれから行います。
 
 ## 主な機能
 
@@ -37,6 +37,7 @@ http://localhost:3000 を開くとイベントの一覧が表示されます。
 | `npm run format` / `npm run format:check` | Prettier で整形 / 確認だけ |
 | `npm run typecheck` | 型チェック |
 | `npm test` | テスト。DB を起動しておく。開発用とは別の `event_board_test` を自動で作って使う |
+| `npm run test:e2e` | 画面を操作するテスト。DB を起動しておく。最初の1回だけ、先に `npx playwright install chromium` でブラウザを入れる |
 | `npm run build` | 本番用のビルド |
 | `npm run db:migrate` | `prisma/schema.prisma` の変更からマイグレーションを作り、適用する |
 | `npm run db:seed` | 開発用のデータを作り直す。`npm run db:seed -- --large` で、測定用にイベント1,000件・ユーザー100人にする |

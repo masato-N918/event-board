@@ -66,6 +66,47 @@ jobs:
       - run: npm ci
       - run: npm test
 
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      db:
+        image: postgres:18.7-bookworm
+        env:
+          POSTGRES_USER: event_board
+          POSTGRES_PASSWORD: ci-only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U event_board"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    # 実行のたびに作って捨てる DB の値で、秘密情報ではない
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "5432"
+      DB_USER: event_board
+      DB_PASSWORD: ci-only
+      DB_SSL: disable
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
+      # 中身は、実行のたびに作って捨てるテスト用のデータだけ
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
   build:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -83,7 +124,7 @@ jobs:
   # マージの条件にするのはこのジョブだけ。ジョブを増やしたら needs に足す
   ci-result:
     if: always()
-    needs: [static, test, build]
+    needs: [static, test, e2e, build]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

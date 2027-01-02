@@ -1,3 +1,3 @@
-import { loadTestEnv } from "./test-env";
+import { loadTestEnv, TEST_DB_NAME } from "./test-env";
 
-loadTestEnv();
+loadTestEnv(TEST_DB_NAME);

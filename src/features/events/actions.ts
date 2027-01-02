@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { isSelectedFile } from "@/features/events/image";
 import { createEventSchema, type EventInput } from "@/features/events/schema";
 import type { ActionResult } from "@/lib/action-result";
 import { type NoticeKey, withNotice } from "@/lib/notices";
@@ -26,10 +27,7 @@ function parseImageChange(formData: FormData): ActionResult<ImageChange> {
   const action = formData.get("imageAction");
   const file = formData.get("image");
   if (action === "keep" || action === "remove") return { ok: true, data: { kind: action } };
-  // ファイルを選ばなくても、名前が空で大きさが0のファイルが送られる
-  if (file instanceof File && (file.size > 0 || file.name !== "")) {
-    return { ok: true, data: { kind: "replace", file } };
-  }
+  if (isSelectedFile(file)) return { ok: true, data: { kind: "replace", file } };
   if (action === "replace") return { ok: false, code: "IMAGE_REQUIRED" };
   return { ok: true, data: { kind: "keep" } };
 }

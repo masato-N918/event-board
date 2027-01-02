@@ -129,7 +129,6 @@ export function EventForm({ editing }: Props) {
       noValidate
       className="flex flex-col gap-6 rounded-card border border-line bg-paper p-5"
     >
-      {state.message && <Notice kind="error">{state.message}</Notice>}
       <TextField {...field("title")} label="タイトル" maxCharacters={TITLE_MAX} />
       <TextAreaField
         {...field("description")}
@@ -179,6 +178,8 @@ export function EventForm({ editing }: Props) {
         error={state.errors.image?.[0]}
         hasLostImage={state.hasLostImage}
       />
+      {/* 長いフォームの先頭に出すと、狭い画面では気づけない */}
+      {state.message && <Notice kind="error">{state.message}</Notice>}
       <div className="flex flex-wrap gap-3">
         <SubmitButton className={primaryButton}>{editing ? "保存する" : "投稿する"}</SubmitButton>
         {editing && (

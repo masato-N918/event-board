@@ -10,7 +10,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { TextAreaField, TextField } from "@/components/text-field";
 import { useFocusFirstError } from "@/components/use-focus-first-error";
 import { createEvent, updateEvent } from "@/features/events/actions";
-import { IMAGE_MAX_BYTES } from "@/features/events/image";
+import { IMAGE_MAX_BYTES, isSelectedFile } from "@/features/events/image";
 import { ImageField } from "@/features/events/image-field";
 import { CAPACITY_MESSAGE, getEventErrorMessage, IMAGE_MESSAGES } from "@/features/events/messages";
 import { CAPACITY_MAX, DESCRIPTION_MAX, LOCATION_MAX, TITLE_MAX } from "@/features/events/schema";
@@ -86,7 +86,7 @@ export function EventForm({ editing }: Props) {
     const file = formData.get("image");
     const imageAction = String(formData.get("imageAction") ?? "replace");
     // 選んだあとで「そのまま」や「外す」に変えたときは、送っても使われない
-    const hasFile = imageAction === "replace" && file instanceof File && file.size > 0;
+    const hasFile = imageAction === "replace" && isSelectedFile(file);
     if (!hasFile) formData.delete("image");
     const failed = { values, errors: {}, message: null, hasLostImage: hasFile, imageAction };
     // 6MB を超える送信は、Server Action に届く前に拒否されるため、先に確かめる

@@ -40,6 +40,7 @@ http://localhost:3000 を開くとイベントの一覧が表示されます。
 | `npm run build` | 本番用のビルド |
 | `npm run db:migrate` | `prisma/schema.prisma` の変更からマイグレーションを作り、適用する |
 | `npm run db:seed` | 開発用のデータを作り直す。`npm run db:seed -- --large` で、測定用にイベント1,000件・ユーザー100人にする |
+| `npm run db:validate` | `prisma/schema.prisma` の書き方に誤りがないか確かめる |
 | `npm run db:generate` | Prisma のコードを作り直す。ブランチを切り替えて型が合わないときに使う |
 | `docker compose down` | DB を止める。データは残る |
 

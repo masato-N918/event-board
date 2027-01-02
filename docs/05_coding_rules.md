@@ -12,6 +12,7 @@ src/
   features/<機能>/   機能ごとの部品・Server Actions・入力チェックの定義
   server/            サーバーだけで動く処理（業務ルール、DB、認証、S3）
   lib/               画面とサーバーの両方で使う、副作用のない関数（日時の表示など）
+  generated/         Prisma が作るコード。Git に含めず、手で直さない
 tests/               DB を使うテスト
 e2e/                 Playwright のテスト
 ```
@@ -27,6 +28,7 @@ e2e/                 Playwright のテスト
 | Server Action | ログイン確認 → 入力チェック → `server/` の関数を呼ぶ → 画面の更新 | 業務ルールや SQL を書く |
 | `server/` | 業務ルール、権限の確認、トランザクション | 画面の都合（文言・遷移）を扱う |
 
+- 例外として、ログインが必要な画面の先頭で呼ぶ `requireUser`（`server/current-user.ts`）は、未ログインならログイン画面へ移す。画面ごとに同じ分岐を書くと、確認を忘れやすいため。
 - 部品は既定のサーバーコンポーネントで作り、クリックや入力の状態が必要な部分だけを `"use client"` にする。
 - 画面からの更新は Server Actions で行う。Route Handler（`route.ts`）は、ヘルスチェック（`/api/health`）など外部から呼ばれるものと、開発用の画像の表示（`/dev-images`）に限る。
 
@@ -34,7 +36,7 @@ e2e/                 Playwright のテスト
 
 - Server Action は、画面にボタンがなくても外から直接呼べる。**すべての Server Action で**ログイン・入力・権限を確認する。
 - 操作する人の ID は必ずセッションから取る。入力値として受け取った ID を信用しない。
-- 入力は Zod で検査する。画面とサーバーで同じ定義を使う。現在の時刻と比べる入力（イベントの日時）は、端末の時計がずれていると誤るため、サーバーだけで検査する。
+- 入力は Zod で、必ずサーバーで検査する。早く知らせるために画面でも検査するときは、同じ定義を使う。現在の時刻と比べる入力（イベントの日時）は、端末の時計がずれていると誤るため、サーバーだけで検査する。
 - 文字数はコードポイント単位で数える（`[...text].length`）。Zod の `.min()` / `.max()` は数え方が違うため使わず、共通の関数を `refine` で呼ぶ。
 - Server Actions で受け取れる本文は既定で 1MB まで。5MB の画像を送れるように `experimental.serverActions.bodySizeLimit` を `6mb` にする。
 - 文字列は前後の空白を除き、改行を LF にそろえてから検査する（パスワードを除く）。
@@ -70,7 +72,7 @@ type ActionResult<T = undefined> =
 | コード | 意味 | 機能 |
 |---|---|---|
 | `UNAUTHENTICATED` | ログインしていない | 共通 |
-| `FORBIDDEN` | 権限がない | F02, F04, F07 |
+| `FORBIDDEN` | 権限がない | F02, F04, F05, F07 |
 | `NOT_FOUND` | 対象がない、または削除済み | 共通 |
 | `VALIDATION_ERROR` | 入力の誤り。`fieldErrors` に項目ごとの文言を入れる | 共通 |
 | `EMAIL_TAKEN` | メールアドレスが登録済み | F01 |

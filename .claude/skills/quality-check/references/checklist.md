@@ -75,7 +75,7 @@ SKILL.md の手順 3 で使う確認項目。上から埋めるためのもの�
 ## 8. インフラ・デプロイ
 
 - 通信が「CloudFront → 内部 ALB → Fargate → RDS」の順にしか通れないか
-- `serverActions.allowedOrigins` に CloudFront のドメインが入っているか（無いと更新処理が拒否されることがある）
+- CloudFront からアプリに `Host` がそのまま届き、Server Actions が拒否されないか（拒否されるときだけ `serverActions.allowedOrigins` を設定する。`docs/06_infrastructure.md` の4章）
 - CloudFront が Cookie を転送し、ログインユーザーごとの画面をキャッシュしないか。`/_next/static/` だけを長くキャッシュしているか
 - マイグレーションがデプロイごとに1回だけ実行され、失敗したら新しい版に切り替わらないか
 - コンテナが管理者以外のユーザーで動いているか。イメージに `.env` が入っていないか
